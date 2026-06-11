@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KJS 2025 Preliminary Exam Quiz App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col transition-colors duration-200">
+
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 transition-colors duration-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-indigo-600 text-white rounded-lg hidden sm:block">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <div>
+                    <h1 class="font-bold text-slate-900 text-base sm:text-lg tracking-tight">Kerala Judicial Service (Preliminary) Exam</h1>
+                    <p class="text-xs text-slate-500 font-medium">Official Exam Date: 22.06.2025</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2">
+                <button id="toggle-sidebar" class="md:hidden p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg" title="Toggle Navigation Grid">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div id="instructions-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 transform transition-all scale-100 max-h-[90vh] overflow-y-auto">
+            <h2 class="text-2xl font-extrabold text-slate-900 mb-2">Kerala Judicial Service Prep Engine</h2>
+            <p class="text-sm text-indigo-600 font-semibold uppercase tracking-wider mb-6">Preliminary Examination - 2025</p>
+            
+            <div class="space-y-4 text-sm text-slate-600 mb-8 border-y border-slate-100 py-6">
+                <div class="flex items-start space-x-3">
+                    <div class="flex-shrink-0 w-6 h-6 bg-indigo-50 rounded-full flex items-center justify-center text-indigo-600 font-bold text-xs">1</div>
+                    <p class="mt-0.5">This simulator accurately mirrors the 100 multiple choice questions detailed in <span class="font-semibold text-slate-800">prqn_1750661728.pdf.pdf</span>.</p>
+                </div>
+                <div class="flex items-start space-x-3">
+                    <div class="flex-shrink-0 w-6 h-6 bg-indigo-50 rounded-full flex items-center justify-center text-indigo-600 font-bold text-xs">2</div>
+                    <p class="mt-0.5">Scoring Engine strictly follows official guidelines: <strong class="text-emerald-600 font-semibold">+2 Marks</strong> for each correct answer and a penalty deduction of <strong class="text-rose-600 font-semibold">-1 Mark</strong> for incorrect choices.</p>
+                </div>
+                <div class="flex items-start space-x-3">
+                    <div class="flex-shrink-0 w-6 h-6 bg-indigo-50 rounded-full flex items-center justify-center text-indigo-600 font-bold text-xs">3</div>
+                    <p class="mt-0.5">Questions 7, 44, 47, and 62 were deleted in the final official key <span class="font-semibold text-slate-800">anskey_1754891132.pdf.pdf</span> and are designated as free bonus credits in this environment.</p>
+                </div>
+                <div class="flex items-start space-x-3">
+                    <div class="flex-shrink-0 w-6 h-6 bg-indigo-50 rounded-full flex items-center justify-center text-indigo-600 font-bold text-xs">4</div>
+                    <p class="mt-0.5">Choose your learning format below: <strong class="text-slate-800">Practice Mode</strong> yields instant corrections while <strong class="text-slate-800">Exam Mode</strong> locks answers and runs a realistic 150-minute countdown.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <button onclick="startQuiz('practice')" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-4 px-6 rounded-xl transition duration-150 flex flex-col items-center">
+                    <span class="text-base">Practice Mode</span>
+                    <span class="text-xs text-slate-500 font-normal mt-1">Instant results & study-friendly</span>
+                </button>
+                <button onclick="startQuiz('exam')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-4 px-6 rounded-xl transition duration-150 flex flex-col items-center shadow-lg shadow-indigo-200">
+                    <span class="text-base">Exam Simulation Mode</span>
+                    <span class="text-xs text-indigo-200 font-normal mt-1">150m timer & strict final grading</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row gap-6">
+        
+        <!-- Left Section: Interactive Question Area -->
+        <div class="flex-grow md:w-2/3 flex flex-col justify-between space-y-6">
+            
+            <!-- Context Header Bar -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap gap-4 items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <span id="mode-badge" class="px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-semibold rounded-full uppercase tracking-wider">Practice Mode</span>
+                    <div id="exam-timer-wrapper" class="hidden flex items-center text-rose-600 space-x-1.5 font-bold tracking-tight">
+                        <svg class="w-4 h-4 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span id="exam-timer">150:00</span>
+                    </div>
+                </div>
+                <div class="text-sm font-semibold text-slate-600 flex items-center space-x-1">
+                    <span>Target Score:</span>
+                    <span id="running-score" class="text-indigo-600 font-bold">0.0</span>
+                    <span class="text-slate-400">/ 200 Max</span>
+                </div>
+            </div>
+
+            <!-- Single Question Container Card -->
+            <div id="question-arena" class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200 min-h-[380px] flex flex-col justify-between">
+                <!-- Inner dynamic content loaded via JS -->
+            </div>
+
+            <!-- Quiz Navigation Controls -->
+            <div class="flex justify-between items-center bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                <button id="btn-prev" onclick="goToPrevQuestion()" class="flex items-center space-x-2 py-2 px-4 rounded-xl text-slate-600 hover:bg-slate-100 font-medium transition duration-150">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                    <span>Back</span>
+                </button>
+                <div class="text-xs font-semibold text-slate-400 tracking-widest uppercase">
+                    Question <span id="current-index" class="text-slate-700 text-sm font-bold">1</span> of 100
+                </div>
+                <button id="btn-next" onclick="goToNextQuestion()" class="flex items-center space-x-2 py-2 px-4 rounded-xl bg-slate-900 text-white hover:bg-slate-800 font-medium transition duration-150">
+                    <span>Next</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Right Section: Navigation Grid Panel (Collapsible Drawer on Mobile) -->
+        <aside id="sidebar-drawer" class="hidden md:block md:w-1/3 shrink-0">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col h-full max-h-[640px] sticky top-24">
+                <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+                    <h3 class="font-bold text-slate-900">Quiz Map</h3>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-widest" id="stats-counter">0 / 100 Done</span>
+                </div>
+
+                <!-- 100 Grid Matrix -->
+                <div class="grid grid-cols-5 xs:grid-cols-8 sm:grid-cols-10 md:grid-cols-5 gap-2 overflow-y-auto pr-1 hide-scrollbar" id="matrix-container">
+                    <!-- Dynamic matrix blocks generated via JS -->
+                </div>
+
+                <div class="mt-6 border-t border-slate-100 pt-5 flex flex-col space-y-4">
+                    <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs font-semibold text-slate-500">
+                        <div class="flex items-center space-x-1.5">
+                            <span class="w-3.5 h-3.5 bg-slate-100 rounded border border-slate-300"></span>
+                            <span>Unvisited</span>
+                        </div>
+                        <div class="flex items-center space-x-1.5">
+                            <span class="w-3.5 h-3.5 bg-indigo-50 rounded border border-indigo-200"></span>
+                            <span>Viewed</span>
+                        </div>
+                        <div class="flex items-center space-x-1.5">
+                            <span class="w-3.5 h-3.5 bg-indigo-600 rounded"></span>
+                            <span>Attempted</span>
+                        </div>
+                    </div>
+                    <button onclick="confirmSubmitQuiz()" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 px-4 rounded-xl transition duration-150 flex items-center justify-center space-x-2 shadow-lg shadow-rose-100">
+                        <span>Finish & Submit Evaluation</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+    </main>
+
+    <div id="results-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 transform transition-all scale-100 text-center max-h-[90vh] overflow-y-auto">
+            <div class="w-20 h-20 bg-indigo-50 rounded-full flex items-center justify-center mx-auto mb-4 text-indigo-600">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <h2 class="text-3xl font-extrabold text-slate-900">Scorecard Details</h2>
+            <p class="text-sm text-slate-400 mt-1 mb-6 uppercase tracking-widest font-semibold" id="end-mode">Exam Evaluation Complete</p>
+
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                    <p class="text-2xl font-black text-slate-900" id="results-final-score">0.0</p>
+                    <p class="text-xs text-slate-500 font-bold uppercase tracking-wider mt-1">Final Score</p>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                    <p class="text-2xl font-black text-slate-900" id="results-accuracy">0%</p>
+                    <p class="text-xs text-slate-500 font-bold uppercase tracking-wider mt-1">Accuracy</p>
+                </div>
+            </div>
+
+            <div class="space-y-3.5 text-left text-sm border-t border-b border-slate-100 py-5 mb-8">
+                <div class="flex justify-between">
+                    <span class="text-slate-500 font-medium">Attempted Questions</span>
+                    <span class="font-bold text-slate-800" id="results-attempted">0 / 100</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500 font-medium">Correct Answers</span>
+                    <span class="font-bold text-emerald-600" id="results-correct">0</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500 font-medium">Incorrect Answers</span>
+                    <span class="font-bold text-rose-600" id="results-incorrect">0</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500 font-medium">Deductions Applied</span>
+                    <span class="font-bold text-rose-600" id="results-deductions">0 Marks</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="dismissResults()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-3 px-4 rounded-xl transition duration-150">
+                    Keep Browsing Answers
+                </button>
+                <button onclick="restartFullExam()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-xl transition duration-150">
+                    Reset & Restart Quiz
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12 transition-colors duration-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
+            <p class="text-xs text-slate-500 max-w-3xl mx-auto leading-relaxed">
+                <strong class="text-slate-700 font-semibold">Verification Advisory:</strong> This simulator engine is generated with AI technologies to support prepare activities for the High Court of Kerala Judicial Service (Preliminary) examination. While care was taken to parse raw resources verbatim, please crosscheck results, options, and explanations directly with official materials (<span class="font-semibold text-slate-700">prqn_1750661728.pdf.pdf</span> and <span class="font-semibold text-slate-700">anskey_1754891132.pdf.pdf</span>) before drawing final conclusions.
+            </p>
+            <p class="text-xs text-slate-400 font-medium">Developed for prep use &copy; 2026. All rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        const rawDataset = [
+            { id: 1, part: "A", text: "What is the correct application of the principle underlying in 'rejection of plaint' under Order VII Rule 11 of the Code of Civil Procedure, 1908?", options: { A: "a plaint can be partially rejected against some defendants while continuing against others", B: "only specific claims within the plaint can be dismissed while the rest proceeds to trial", C: "the plaint must either be rejected as a whole or not at all", D: "the Court can reject portions of the plaint selectively based on the merits of each claim" }, answer: "C" },
+            { id: 2, part: "A", text: "Going by Order II Rule 2 (3) of the Code of Civil Procedure, 1908, what is the legal implication if a plaintiff omits to sue for one of several reliefs arising from the same cause of action?", options: { A: "the plaintiff can file a fresh suit for the omitted relief at any time", B: "the plaintiff can claim the omitted relief later only with the defendant's consent", C: "the plaintiff cannot file a separate suit for the omitted relief later unless the Court had granted permission", D: "the plaintiff can seek the omitted relief through an amendment of the original suit at any stage" }, answer: "C" },
+            { id: 3, part: "A", text: "As per s.17 of the Code of Civil Procedure, 1908, where can a suit be filed, if it relates to immovable property situated within the jurisdiction of different Courts?", options: { A: "the suit must be instituted only in the Court where the majority of the property is located", B: "the suit may be instituted in any Court within whose jurisdiction any portion of the property is situated", C: "the suit can only be filed in the Court where the defendant resides, regardless of property location", D: "the suit must be filed separately in each Court where a portion of the property is situated" }, answer: "B" },
+            { id: 4, part: "A", text: "Filing of review is provided in Section ......... of the Code of Civil Procedure, 1908.", options: { A: "113", B: "115", C: "96", D: "114" }, answer: "D" },
+            { id: 5, part: "A", text: "How long an attachment under a precept can continue unless extended by the Court?", options: { A: "not more than two months", B: "not more than three months", C: "not more than four months", D: "not more than six months" }, answer: "A" },
+            { id: 6, part: "A", text: "As per s.60 (1) (i) of the Code of Civil Procedure, 1908, to what extent salary is exempted from attachment in execution of any decree other than a decree for maintenance?", options: { A: "the first Rs.1,000 and 1/3 of the remainder", B: "the first Rs.1,000 and 2/3 of the remainder", C: "the first Rs.1,000 and 1/2 of the remainder", D: "the first Rs.1,000 and 1/4 of the remainder" }, answer: "B" },
+            { id: 7, part: "A", text: "Section 80 of the Code of Civil Procedure, 1908 mandates that no suit shall be instituted against Government until the expiry of 2 months' notice in writing while s.80 (2) permits filing of the suit with the leave of the Court without such notice if urgent relief is required. What action will the Court take, after hearing, if it finds that granting urgent or immediate relief is not necessary in the suit?", options: { A: "the Court will allow the suit to proceed with", B: "the Court will reject the plaint", C: "the Court will return the plaint", D: "the Court will dismiss the suit" }, answer: "DELETED" },
+            { id: 8, part: "A", text: "Which among the following is the 'principal Civil Court of original jurisdiction' referred to in s.92 of the Code of Civil Procedure, 1908?", options: { A: "Munsiff's Court [Civil Judge (Junior Division)]", B: "Subordinate Judge's Court [Civil Judge (Senior Division)]", C: "District Court", D: "None of the above" }, answer: "C" },
+            { id: 9, part: "A", text: "Provision in the Code of Civil Procedure, 1908 that deals with 'representative suit' is:", options: { A: "Order I Rule 6", B: "Order I Rule 7", C: "Order I Rule 8", D: "Order I Rule 9" }, answer: "C" },
+            { id: 10, part: "A", text: "Identify the statement that accurately aligns with the legal provision in Order VI Rule 17 of the Code of Civil Procedure, 1908:", options: { A: "the Court has discretionary authority to permit amendments to pleadings at any juncture of the proceedings, including after the commencement of trial, irrespective of whether the party seeking amendment had the opportunity to present the matter earlier", B: "once trial proceedings have officially commenced, any application for amendment to pleadings is categorically barred, rendering it impermissible under all circumstances", C: "amendments to pleadings subsequent to the initiation of trial are conditionally permissible, only if all contesting parties mutually consent to the proposed modifications, thereby precluding unilateral applications for amendment", D: "amendments to pleadings after the commencement of the trial can only be allowed if the Court is satisfied that, despite due diligence, the party could not have raised the matter before the trial began" }, answer: "D" },
+            { id: 11, part: "A", text: "If a party from whom written statement is required under Order VIII Rule 1 or Rule 9 of the Code of Civil Procedure, 1908 fails to present the same within the time permitted or fixed by the Court, what is the option available to the Court?", options: { A: "the Court shall pronounce judgment against him or make such order in relation to the suit as it thinks fit", B: "the Court shall grant further time indefinitely for filing the written statement, regardless of the delay", C: "the Court shall strike out the pleadings of the defaulting party and automatically pronounce judgment in favour of the opposing party", D: "None of the above" }, answer: "A" },
+            { id: 12, part: "A", text: "Provision of the Code of Civil Procedure, 1908 that deals with the principle of 'sub judice' is in Section:", options: { A: "8", B: "9", C: "10", D: "11" }, answer: "C" },
+            { id: 13, part: "A", text: "Exception to Order XIV Rule 2 of the Code of Civil Procedure, 1908 that Court must pronounce judgment on all issues is:", options: { A: "when case could be disposed of on an issue of jurisdiction of the Court", B: "when a case could be disposed of on an issue of legal bar to the suit", C: "both (A) and (B)", D: "none of the above" }, answer: "C" },
+            { id: 14, part: "A", text: "Who is legally authorized to institute a suit in respect of public trust u/s.92 of the Code of Civil Procedure, 1908?", options: { A: "two or more persons having an interest in the trust after having obtained leave of the Court", B: "any person having interest in the trust after having obtained leave of the Court", C: "only by the trustee after obtaining leave of the Court", D: "none of the above" }, answer: "A" },
+            { id: 15, part: "A", text: "Provisions of which of the following Act is made applicable to s.89 of the Code of Civil Procedure, 1908?", options: { A: "The Specific Relief Act, 1963", B: "The Mediation Act, 2023", C: "The Limitation Act, 1963", D: "None of the above" }, answer: "B" },
+            { id: 16, part: "A", text: "Institution of suit by an indigent person is as per..... of the Code of Civil Procedure, 1908", options: { A: "Order XXXI Rule 1", B: "Order XXXII Rule 1", C: "Order XXXIII Rule 1", D: "Order XXXIV Rule 1" }, answer: "C" },
+            { id: 17, part: "A", text: "What is the maximum fine that a Court can impose to enforce the attendance of a person who has been summoned under s.30 of the Code of Civil Procedure, 1908?", options: { A: "Rs.2000/-", B: "Rs.3000/-", C: "Rs.4000/-", D: "Rs.5000/-" }, answer: "D" },
+            { id: 18, part: "A", text: "Which of the following is a correct statement in the matter of lodging of a caveat?", options: { A: "can be filed only after the suit is instituted", B: "can be filed when the suit is about to be instituted", C: "can be lodged only after the Court has issued notice to the opposite party", D: "a caveat remains valid indefinitely once it is lodged, regardless of whether an application is filed or not" }, answer: "B" },
+            { id: 19, part: "A", text: "When several co-owners of immovable property transfer a share without specifying which part of their share is being transferred, how does the transfer take effect among them?", options: { A: "the transfer is invalid unless each co-owner explicitly specifies the exact portion of their share being transferred", B: "the transfer takes effect equally among the transferors, if their shares are equal and proportionately, if their shares are unequal", C: "the entire transferred share is automatically assigned to the co-owner who initiated the transaction first", D: "the transferee has the right to choose any specific portion of the property from the co-owners' shares, regardless of their respective ownership percentages" }, answer: "B" },
+            { id: 20, part: "A", text: "Which among the following is a promissory note?", options: { A: "I promise to pay Rs.500 to 'B', after deducting any money which 'B' may owe me", B: "I promise to pay Rs.500 to 'B' and all other sums which shall be due to 'B'", C: "Both (A) and (B)", D: "None of these" }, answer: "D" },
+            { id: 21, part: "A", text: "Which is the provision of the Kerala Buildings (Lease and Rent Control) Act, 1965 providing special provision for the members of the Armed Forces regarding eviction?", options: { A: "Section 10", B: "Section 11 A", C: "Section 12", D: "Section 20 A" }, answer: "B" },
+            { id: 22, part: "A", text: "As per the provisions of the Transfer of Property Act, 1882, which of the following cannot be transferred?", options: { A: "a mere right to sue", B: "an interest in property restricted in its enjoyment to the owner personally", C: "stipends allowed to military, naval, air-force and civil pensioners of the Government and political pensions", D: "all of the above" }, answer: "D" },
+            { id: 23, part: "A", text: "'A' enters into an agreement with 'B' to sell one thousand maunds of rice at a price to be fixed by 'C'. Later, 'B' claims that the agreement is void due to uncertainty in price determination. Considering the principles u/s.29 of the Indian Contract Act, 1872, which of the following statements is legally accurate?", options: { A: "the agreement is void because the price is uncertain", B: "the agreement is valid because the price can be made certain", C: "the agreement is void unless 'C' explicitly agrees to fix the price at the time of entering into the contract", D: "the agreement is valid only if 'C' is an independent third party with no personal interest in the transaction" }, answer: "B" },
+            { id: 24, part: "A", text: "Doctrine of 'Lis Pendens' is discussed in:", options: { A: "Cooper v. Cooper", B: "R v. Brown", C: "Marbury v. Madison", D: "Bellamy v. Sabine" }, answer: "D" },
+            { id: 25, part: "A", text: "Landmark judgment, Rosher v. Rosher discusses Section...... of the Transfer of the Property Act, 1882.", options: { A: "10", B: "11", C: "13", D: "53 A" }, answer: "A" },
+            { id: 26, part: "A", text: "Which of the following does not correctly represent the legal implications of s.6 of the Specific Relief Act, 1963?", options: { A: "a suit under this section must be filed within six months of dispossession, and it cannot be filed against the Government", B: "a person who has been dispossessed of immovable property can only recover possession if he proves ownership", C: "no appeal or review is allowed for any decree or order passed in a suit filed under this section", D: "this section does not prevent a person from filing a separate suit to establish ownership and recover possession" }, answer: "B" },
+            { id: 27, part: "A", text: "'Blue Pencil Doctrine' is basically related to...", options: { A: "Specific Relief Act", B: "Contract Law", C: "Transfer of Property Act", D: "Negotiable Instruments Act" }, answer: "B" },
+            { id: 28, part: "A", text: "Which legal doctrine is based on the maxim Quod approbo non reprobo?", options: { A: "Doctrine of election", B: "Doctrine of lis pendens", C: "Doctrine of part performance", D: "Doctrine of subrogation" }, answer: "A" },
+            { id: 29, part: "A", text: "As per the provisions of the Negotiable Instruments Act, 1881, what is the legal position, if the amount to be paid is stated differently in figures and words in an instrument?", options: { A: "the amount that is written using numerical digits is to be accepted", B: "the amount that appears first on the document, whether in words or figures, is to be accepted", C: "the amount that is expressed in words is to be accepted", D: "the instrument is invalid" }, answer: "C" },
+            { id: 30, part: "A", text: "A transfer of immovable property made without consideration and with the intent to defraud a subsequent transferee is:", options: { A: "void, as any fraudulent transfer automatically has no legal effect", B: "voidable at the option of the transferee", C: "valid, as long as the original transferor had legal ownership of the property at the time of transfer", D: "both (A) and (B)" }, answer: "B" },
+            { id: 31, part: "A", text: "Section 143 A (1) of the Negotiable Instruments Act, 1881 is:", options: { A: "directory", B: "mandatory", C: "both (A) and (B)", D: "none of the above" }, answer: "A" },
+            { id: 32, part: "A", text: "What is the time limit specified u/s.12 of the Kerala Buildings (Lease and Rent Control) Act, 1965, for the Court to set for the tenant to deposit arrears of rent and for the deposit of subsequently accrued rent?", options: { A: "shall not be less than four weeks from the date of the order of the Court for deposit of arrears of rent and shall not be less than four weeks from the date on which the rent becomes due", B: "shall not be less than two weeks from the date of the order of the Court for deposit of arrears of rent and shall not be less than four weeks from the date on which the rent becomes due", C: "shall not be less than four weeks from the date of the order of the Court for deposit of arrears of rent and shall not be less than two weeks from the date on which the rent becomes due", D: "shall not be less than two weeks from the date of the order of the Court for deposit of arrears of rent and shall not be less than two weeks from the date on which the rent becomes due" }, answer: "C" },
+            { id: 33, part: "A", text: "A customer deposits certain goods with a banker for safekeeping. Later, the customer owes the banker an outstanding balance on a different transaction. The banker refuses to return the goods. Which of the following statements is legally correct?", options: { A: "the banker has the right to retain the goods until the entire outstanding balance is cleared", B: "the banker must return the goods immediately, as they were not specifically pledged for the outstanding debt", C: "the banker can retain the goods only if there is an express contract allowing such retention", D: "the banker's right to retain the goods is limited only to the specific transaction for which they were deposited" }, answer: "C" },
+            { id: 34, part: "A", text: "Under s.65 of the Indian Contract Act, 1872, what is the obligation of a person who has received an advantage under an agreement that is later discovered to be void or a contract that becomes void?", options: { A: "the person need not restore the advantage received or make compensation as the agreement/contract is void", B: "the person is required to restore the advantage received or provide compensation to the party from whom it was received", C: "the person is required to restore half of the advantage received or provide compensation", D: "none of the above" }, answer: "B" },
+            { id: 35, part: "A", text: "Within what time frame from the date of the order, an aggrieved party seeking to challenge an order of the Rent Control Court must file an appeal before the Appellate Authority, as per s.18 of the Kerala Buildings (Lease and Rent Control) Act, 1965?", options: { A: "45 days", B: "90 days", C: "60 days", D: "30 days" }, answer: "D" },
+            { id: 36, part: "A", text: "Under s.11 (2) (c) of the Kerala Buildings (Lease and Rent Control) Act, 1965, what is the legal implication of a Rent Control Court's eviction order based on arrears of rent?", options: { A: "the eviction order is executed immediately unless the tenant provides a valid reason for non-payment of rent", B: "the eviction order becomes final after one month and cannot be revoked under any circumstances", C: "the eviction order will be vacated if the tenant clears the arrears with interest and cost within one month or within the time granted by the Court", D: "the eviction order shall be executed after one month irrespective of whether the tenant clears the arrears with interest and cost within that period" }, answer: "C" },
+            { id: 37, part: "A", text: "Which provision in the Specific Relief Act, 1963 prohibits grant of injunction in a suit involving a contract relating to an infrastructure project?", options: { A: "Section 14 A", B: "Section 20 A", C: "Section 20 B", D: "Section 20 C" }, answer: "B" },
+            { id: 38, part: "A", text: "'Rule against perpetuity' is discussed in Section... of the Transfer of Property Act, 1882.", options: { A: "9", B: "10", C: "14", D: "17" }, answer: "C" },
+            { id: 39, part: "A", text: "'X' stands as a surety for a loan taken by 'Z' from 'Y'. When 'Z' defaults on repayment, 'X' pays the entire outstanding amount to 'Y'. Which of the statements denotes the correct legal position?", options: { A: "'X' has no further rights and must bear the financial loss, as the guarantee was voluntarily given", B: "'X' steps into 'Y's position and gains all rights 'Y' had against 'Z' and can recover the amount from 'Z'", C: "'X' can recover only half of the amount from 'Z', as surety liability is always shared equally", D: "'X' can claim reimbursement from 'Z' only if there was a prior written agreement between them regarding repayment" }, answer: "B" },
+            { id: 40, part: "A", text: "Section 21 of the Transfer of Property Act, 1882 deals with....", options: { A: "conditional transfer", B: "oral transfer", C: "vested interest", D: "contingent interest" }, answer: "D" },
+            
+            // Part B
+            { id: 41, part: "B", text: "Which is the provision in the Bharatiya Nagarik Suraksha Sanhita, 2023 dealing with e-FIR?", options: { A: "Section 173 (1)", B: "Section 154 (1)", C: "Section 174 (1)", D: "There is no such provision" }, answer: "A" },
+            { id: 42, part: "B", text: "Is there any provision in the Bharatiya Nagarik Suraksha Sanhita, 2023 prescribing the maximum period for which an undertrial prisoner can be detained? If so, which is the Section?", options: { A: "There is no such provision", B: "Section 479", C: "Section 478", D: "Section 579" }, answer: "B" },
+            { id: 43, part: "B", text: "Has the concept of 'Zero FIR' been recognized in the Bharatiya Nagarik Suraksha Sanhita, 2023 or Bharatiya Nyaya Sanhita, 2023? If so, which is the provision?", options: { A: "Section 173 (1) of the Bharatiya Nagarik Suraksha Sanhita, 2023", B: "Section 154 (1) of the Bharatiya Nyaya Sanhita, 2023", C: "Section 173 (1) of the Bharatiya Nyaya Sanhita, 2023", D: "No; not recognized" }, answer: "A" },
+            { id: 44, part: "B", text: "'A' filed a complaint against 'B' alleging commission of an offence punishable u/s.138 of the Negotiable Instruments Act, 1881. The accused was acquitted. Subsequently, based on the information given by 'A', an FIR for the offence punishable u/s.420 IPC on the same set of facts was registered against 'B'. Which of the following statements is correct?", options: { A: "trial of the second case is barred as the ingredients of the two offences are same", B: "trial of the second case is not barred as the ingredients of the two offences are different", C: "the FIR ought not have been lodged", D: "trial of the second case would not have been barred had 'A' filed a private complaint against 'B' before the jurisdictional Magistrate" }, answer: "DELETED" },
+            { id: 45, part: "B", text: "Which of the following statements is true?", options: { A: "Section 26 of the Bharatiya Sakshya Adhiniyam, 2023 makes admissible the statement of a person who is dead, only if his death is a homicide", B: "Section 25 of the Bharatiya Sakshya Adhiniyam, 2023 makes admissible the statement of a person who is dead, whether the death is a homicide or suicide", C: "Section 26 of the Bharatiya Sakshya Adhiniyam, 2023 makes admissible the statement of a person who is dead, whether the death is a homicide or suicide", D: "None of the above statement is correct" }, answer: "C" },
+            { id: 46, part: "B", text: "'A', 'B' & 'C' are jointly tried for the murder of 'D'. 'A' made a statement that 'B' & 'C' murdered 'D'. Whether the statement comes under the purview of s.24 of the Bharatiya Sakshya Adhiniyam, 2023?", options: { A: "no; to bring the statement under the purview of s.24, the statement should implicate 'A' as well as 'B' & 'C'", B: "yes; The statement comes under the purview of s.24 of the Bharatiya Sakshya Adhiniyam, 2023", C: "statement made by 'A' can never implicate B & C, the co-accused", D: "statement made by 'A' would have been admissible u/s.24 of the Bharatiya Sakshya Adhiniyam, 2023 against 'B' & 'C' had it been made before a Magistrate" }, answer: "A" },
+            { id: 47, part: "B", text: "A previous statement presupposes a subsequent statement. Statement u/s.154 and 164 Cr.PC are some examples of statements which can be regarded as previous statements. If so, what is subsequent statement?", options: { A: "statement made in the Court as well as during further investigation", B: "statement made to the police during further investigation", C: "statement made to the police after investigation", D: "statement made in the Court" }, answer: "DELETED" },
+            { id: 48, part: "B", text: "What is the legal effect of a recovery made u/s.27 of the Indian Evidence Act, 1872, if the police already knew where the incriminating article was hidden?", options: { A: "it is admissible in evidence irrespective of whether the police knew it or not", B: "it is inadmissible in evidence as it does not come within the exclusive knowledge of the accused", C: "it would have been admissible had the disclosure statement been given in writing by the accused", D: "none of the statement is correct" }, answer: "B" },
+            { id: 49, part: "B", text: "A witness directly approaches a Magistrate and requests for recording his statement u/s. 164 Cr.P.C. What is the course of action to be taken by the Magistrate?", options: { A: "the Magistrate should refuse the request as the witness was not sponsored by the police", B: "the Magistrate should record the statement", C: "the Magistrate should record the statement irrespective of whether the witness has been sponsored or not sponsored by the police", D: "the Magistrate can record the statement of the witness if he is represented by a lawyer of his choice" }, answer: "A" },
+            { id: 50, part: "B", text: "An Investigating Officer submitted a final report within the period specified in s.167 (2) Cr.P.C. Thereafter, the High Court set aside the final report and entrusted the investigation with the CBI. The accused claimed bail u/s.167 Cr.PC on the ground that the CBI had not filed the final report within the statutory period. Is he entitled to default bail?", options: { A: "no; he is not entitled to get default bail because, once the Investigating Agency files the final report within the prescribed period, the right of the accused to get default bail ceases", B: "yes; he is entitled", C: "he would be entitled to default bail if the Investigating Officer submits that no further custodial interrogation is necessary", D: "he can get default bail if he moves the High Court" }, answer: "A" },
+            { id: 51, part: "B", text: "Whether, as part of the inquiry u/s.202 Cr.PC, a police officer has the power to arrest without warrant?", options: { A: "yes; if the arrest is made with the permission of the District Police Chief", B: "yes; if the arrest is made by the SHO concerned", C: "yes; as the police has always the power to arrest without a warrant", D: "no; the only authority is to give a report to the Magistrate to enable him to decide whether there is sufficient ground to proceed further" }, answer: "D" },
+            { id: 52, part: "B", text: "In which of the following decisions, the Apex Court mandated filing of an affidavit along with a complaint u/s.190 Cr.PC before the Magistrate?", options: { A: "Ram Singh v. Union of India, (2015) 11 SCC 220", B: "Priyanka Srivastava v. State of UP, AIR 2015 SC 1758", C: "Yakub A. Menon v. State of Maharashtra, (2015) 9 SCC 552", D: "Rajbala v. State of Haryana, AIR 2016 SC 33" }, answer: "B" },
+            { id: 53, part: "B", text: "Which of the following statements is correct?", options: { A: "as per s.146 of the Bharatiya Sakshya Adhiniyam, 2023, a leading question can be asked in the examination-in-chief", B: "as per s.146 of the Bharatiya Sakshya Adhiniyam, 2023, a leading question can be asked in the re-examination", C: "as per s.146 of the Bharatiya Sakshya Adhiniyam, 2023, a leading question can be asked in the cross-examination", D: "none of the statement is correct" }, answer: "C" },
+            { id: 54, part: "B", text: "When does the trial in a warrant case instituted on a police report commence?", options: { A: "on appearance of the accused", B: "after issuance of summons to the first witness", C: "after examination of the first witness", D: "after framing charge" }, answer: "D" },
+            { id: 55, part: "B", text: "What is the purpose for which an FIS can be used?", options: { A: "for contradiction only", B: "for corroboration only", C: "for only contradicting or corroborating the maker of the statement", D: "for contradicting or corroborating the prosecution witnesses" }, answer: "C" },
+            { id: 56, part: "B", text: "Which among the following is not an ingredient to constitute an offence punishable u/s.80 of the Bharatiya Nyaya Sanhita, 2023?", options: { A: "death of a woman is caused by burns or bodily injury", B: "death has been caused within 8 years of her marriage", C: "she was subjected to harassment by her husband or his relative", D: "the harassment was for dowry" }, answer: "B" },
+            { id: 57, part: "B", text: "A man follows a woman and pesters her to establish relation with him despite the woman showing disinterest towards him. What is the provision of law breached by him?", options: { A: "Section 354 IPC", B: "Section 354 B IPC", C: "Section 77 of the Bharatiya Nyaya Sanhita, 2023", D: "Section 78 of the Bharatiya Nyaya Sanhita, 2023" }, answer: "D" },
+            { id: 58, part: "B", text: "Which is the provision that makes identification of the accused in a test identification parade conducted by a Magistrate admissible in evidence?", options: { A: "Section 9 of the Indian Evidence Act, 1872", B: "Section 119 of the Kerala Police Act, 2011", C: "Section 117 of the Indian Penal Code, 1860", D: "Section 8 of the Indian Evidence Act, 1872" }, answer: "A" },
+            { id: 59, part: "B", text: "An Indian Citizen committed an offence abroad. On receiving the information regarding the same, the Kerala Police registered an FIR and completed investigation. The accused challenges the same on the ground that sanction from the Central Government, as envisaged u/s.188 Cr.PC, has not been obtained. Is the challenge valid?", options: { A: "challenge is valid as sanction from the Central Government is necessary", B: "challenge is invalid as sanction is not necessary for investigation", C: "challenge is invalid as the accused did not challenge the same during investigation", D: "challenge is invalid as the Central Government could not grant sanction for investigation" }, answer: "B" },
+            { id: 60, part: "B", text: "What is the stage at which the Court can permit alteration of a charge?", options: { A: "before the commencement of prosecution evidence", B: "before the examination of the accused u/s.313 Cr.PC", C: "at any time before the judgment is pronounced", D: "after the examination of the accused u/s.313 Cr.PC" }, answer: "C" },
+            { id: 61, part: "B", text: "The complainant continuously failed to appear before the Court and adduce evidence in a summons case. Can the Magistrate acquit the accused under any of the following provisions?", options: { A: "yes; u/s.258 Cr.PC", B: "yes; u/s.257 Cr.PC", C: "yes; u/s.256 (1) Cr.PC", D: "no; cannot acquit" }, answer: "C" },
+            { id: 62, part: "B", text: "A person was arrested for an offence u/s.307 IPC and remanded to judicial custody. After expiry of how many days, would the accused become entitled to statutory bail?", options: { A: "60 days", B: "90 days", C: "120 days", D: "130 days" }, answer: "DELETED" },
+            { id: 63, part: "B", text: "Which among the following is not secondary evidence?", options: { A: "certified copies", B: "copies made from original by mechanical process", C: "copies compared with the original", D: "oral account of the contents of a document by a person who has not seen it" }, answer: "D" },
+            { id: 64, part: "B", text: "Which of the following offences can be compounded with the permission of the Court?", options: { A: "Section 79 of the Bharatiya Nyaya Sanhita, 2023", B: "Section 118 of the Bharatiya Nyaya Sanhita, 2023", C: "Section 124 of the Bharatiya Nyaya Sanhita, 2023", D: "All of the above" }, answer: "A" },
+            { id: 65, part: "B", text: "Which among the following is a substantive piece of evidence?", options: { A: "statement of witness u/s.161 Cr.PC", B: "statement of witness u/s.164 Cr.P.C", C: "testimony of witness before the Court", D: "all of the above" }, answer: "C" },
+            { id: 66, part: "B", text: "What does the word 'discovered' in s.27 of the Indian Evidence Act, 1872 mean?", options: { A: "knowledge of the accused as to the place and object recovered", B: "the place where the object was found", C: "the object recovered", D: "all of the above" }, answer: "A" },
+            { id: 67, part: "B", text: "Power u/s. 258 Cr.PC can be exercised only", options: { A: "by a Magistrate of the First Class", B: "in a summons case instituted otherwise than upon a complaint", C: "in a summons case instituted upon a complaint", D: "in warrant cases" }, answer: "B" },
+            { id: 68, part: "B", text: "During the trial of a case, it appears to the Magistrate that the case is one which ought to be tried by the Court of Session. What should the Magistrate do?", options: { A: "Magistrate shall commit the case u/s 209 Cr.PC", B: "Magistrate shall commit the case u/s. 323 Cr.PC", C: "Magistrate shall write to the High Court, requesting the case to be transferred to the Court of Session", D: "Magistrate shall try the case himself" }, answer: "B" },
+            { id: 69, part: "B", text: "Which is the provision of law prescribing the forum of trial of all offences under any law other than IPC/Bharatiya Nyaya Sanhita, 2023?", options: { A: "Section 5 IPC/Bharatiya Nyaya Sanhita, 2023", B: "Section 5 and Schedule I of the Bharatiya Nyaya Sanhita, 2023", C: "Section 5 Cr.PC", D: "Section 4(2) and Schedule I of the Bharatiya Nagarik Suraksha Sanhita, 2023" }, answer: "D" },
+            { id: 70, part: "B", text: "A summons issued to the accused in a warrant case was served on his male servant. Is the service proper?", options: { A: "yes; as s.65 Cr.P.C allows service on servant also", B: "no; as the Explanation to s.64 Cr.PC says servant is not a member of the family", C: "service is proper if the servant is an adult", D: "service is proper had the servant been authorised by the accused" }, answer: "B" },
+            { id: 71, part: "B", text: "Which is the provision of law which makes a material thing, for instance, weapon used in the crime, admissible in evidence?", options: { A: "second proviso to s.60 of the Indian Evidence Act, 1872", B: "section 311 A Cr.PC", C: "section 61 of the Indian Evidence Act, 1872", D: "there is no specific provision" }, answer: "A" },
+            { id: 72, part: "B", text: "A resident of Ernakulam was arrested pursuant to a non-bailable warrant issued by a Magistrate in Karnataka. He was produced before the Judicial Magistrate, Ernakulam before whom he filed a bail application. The bail application is opposed by the Prosecutor contending that it is not maintainable. Is the contention valid?", options: { A: "yes; as the second proviso to s.81 Cr.PC empowers only the Chief Judicial Magistrate or the Sessions Judge to do so", B: "contention is not valid as the Magistrate has every power to grant bail even in non-bailable offences", C: "yes; as it is only the High Court that can grant bail", D: "both (A) and (C) are correct" }, answer: "A" },
+            { id: 73, part: "B", text: "In a complaint for an offence punishable u/s.138 of the Negotiable Instruments Act, 1881 the Magistrate issued summons to the accused. Before the date fixed for appearance, he issued a warrant stating that there is reason to believe that the accused will not obey the summons. Is this proper?", options: { A: "no, it is improper", B: "it is proper by virtue of s.87(a) Cr.PC", C: "it is proper by virtue of s.97(b) Cr.PC", D: "the Magistrate has no such power" }, answer: "B" },
+            { id: 74, part: "B", text: "When a person is convicted in a trial involving two or more offences, by virtue of clause (b) of proviso to s.31(2) Cr.PC., the aggregate punishment cannot exceed .........the amount of punishment which the Court is competent to inflict for a single offence.", options: { A: "thrice", B: "twice", C: "quadruple", D: "five times" }, answer: "B" },
+            { id: 75, part: "B", text: "A police officer filed a final report before the Magistrate without producing copy of the prosecution records to be served on the accused. However, he filed a report stating that he has served copies of the records directly to the accused. The Magistrate issued show cause notice to the officer citing non-compliance of s.173(5) Cr.PC. Is there any illegality in the order of the Magistrate?", options: { A: "the show cause notice is not proper in the light of s.173 (7) Cr.PC", B: "yes; as the officer has no such power", C: "the show cause notice is improper in the light of s.163 Cr.P.C.", D: "the show cause notice would be proper if a personal hearing is given to the officer concerned." }, answer: "A" },
+            { id: 76, part: "B", text: "The prosecutor produces several documents to substantiate the prosecution case. After serving copy of the documents to the accused, he requests the Court to direct the accused to admit or deny the genuineness of each of such document in the list. The request is opposed by the accused. The Magistrate allows the request. Is there any infirmity in the order?", options: { A: "no infirmity by virtue of s.330(1) of the Bharatiya Nagarik Suraksha Sanhita, 2023", B: "the order is wrong as there is no such provision in the Bharatiya Nagarik Suraksha Sanhita, 2023", C: "the order is valid only if the accused is called upon to admit or deny the genuineness of the documents within a period of 30 days after such supply", D: "the prosecutor can make such a request only in cases involving the offence punishable u/s.302 IPC" }, answer: "A" },
+            { id: 77, part: "B", text: "Is there any limit to imprisonment for non-payment of fine when imprisonment and fine are imposed? If so, what is the limit.", options: { A: "yes; shall not exceed one-third of the term of imprisonment which is the maximum fixed for the offence", B: "no; there is no such limit", C: "yes; shall not exceed one-fourth of the term of imprisonment which is the maximum fixed for the offence", D: "yes; shall not exceed one-fifth of the term of imprisonment which is the maximum fixed for the offence" }, answer: "C" },
+            { id: 78, part: "B", text: "In a warrant case, alleging the commission of the offence punishable u/s.326 IPC, the Magistrate found that no weapon had been used and the injuries caused were simple. Hence, the plea of the accused was recorded u/s.323 IPC. The case was then converted as a summons case. Which is the provision enabling the Magistrate to do the same?", options: { A: "there is no provision to convert a warrant case to a summons case", B: "it can be converted u/s.259 Cr.P.C.", C: "it can be converted u/s.269 Cr.P.C.", D: "it can be converted u/s.262 Cr.P.C." }, answer: "A" },
+            { id: 79, part: "B", text: "An accused was tendered pardon by the Magistrate while he was in judicial custody. He then moved an application for bail. The Magistrate, taking into account of the fact that the status of the accused had changed to that of a witness, granted bail. Is the order of the Magistrate correct?", options: { A: "no; as s.343(4)(b) of the Bharatiya Nagarik Suraksha Sanhita, 2023 says that a person who has been pardoned, unless he is already on bail, be detained in custody until the termination of the trial", B: "yes; the order is correct", C: "yes; as s.343(4)(b) of the Bharatiya Nagarik-Suraksha Sanhita, 2023 says that it is the discretion of the Magistrate to grant bail", D: "the order of the Magistrate would be correct if bail is granted after the trial starts" }, answer: "A" },
+            { id: 80, part: "B", text: "'A' is accused of committing the offence of rape. Pursuant to his arrest, he is produced before a registered medical practitioner in a hospital run by a local authority for medical examination. The accused resisted the examination and hence the medical examiner used reasonable force to subject him for examination and in the process, an injury was caused to him. When the accused is produced before the Magistrate, he complained of ill treatment by the doctor. The Magistrate records the statement of the accused, treats it as a complaint and forwards it u/s.156(3) Cr.PC to the Station House Officer concerned for investigation and report. Is the action of the Magistrate, correct?", options: { A: "yes, as the doctor has no right to use such force", B: "yes; as per s.53A(1) Cr.PC, the doctor ought to have taken necessary orders from the Magistrate in the event of the accused resisting the examination", C: "yes; as only a doctor of a government hospital can use force in the event of the accused resisting the examination", D: "no; by virtue of s.53A(1) Cr.PC, the doctor can use such force as is reasonably necessary for the examination" }, answer: "D" },
+            
+            // Part C
+            { id: 81, part: "C", text: "'Before Memory Fades' is the autobiography of......", options: { A: "Nani Palkhivala", B: "Fali S. Nariman", C: "Soli Sorabjee", D: "Motilal C Setalvad" }, answer: "B" },
+            { id: 82, part: "C", text: "Which of the following was a landmark judgment on s.65B of the Indian Evidence Act, 1872?", options: { A: "Anvar P.V. v. P.K.Basheer", B: "Shayara Bano v. Union of India", C: "Joseph Shine v. Union of India", D: "Lily Thomas v. Union of India & ors." }, answer: "A" },
+            { id: 83, part: "C", text: "The Supreme Court in Navtej Singh Johar v. Union of India dealt with..", options: { A: "Decriminalising homosexuality", B: "Basic structure doctrine", C: "Public Interest Litigation", D: "Decriminalising adultery" }, answer: "A" },
+            { id: 84, part: "C", text: "'Ad litem' - Means", options: { A: "for the consideration", B: "for the limitation", C: "for the value", D: "for the suit" }, answer: "D" },
+            { id: 85, part: "C", text: "Who is the present Union Law Minister?", options: { A: "Arjun Ram Meghwal", B: "Kiren Rijiju", C: "Sarbananda Sonowal", D: "Manohar Lal" }, answer: "A" },
+            { id: 86, part: "C", text: "Concept of Concurrent List in the Indian Constitution was adopted from the Constitution of", options: { A: "Canada", B: "Australia", C: "Japan", D: "Ireland" }, answer: "B" },
+            { id: 87, part: "C", text: "What is the meaning of the word 'Mayhem'?", options: { A: "Corporal punishment", B: "Corporal hurt", C: "Contingency", D: "Corporeal hereditaments" }, answer: "B" },
+            { id: 88, part: "C", text: "Which Article of the Constitution of India deals with the appointment of District Judges?", options: { A: "Article 223", B: "Article 233", C: "Article 243", D: "Article 253" }, answer: "B" },
+            { id: 89, part: "C", text: "Dehors means...", options: { A: "Connected with", B: "Related to", C: "Unrelated to", D: "Unaltered" }, answer: "C" },
+            { id: 90, part: "C", text: "Which is the provision in the Constitution of India, enabling appointment of retired Judges at sittings of High Courts?", options: { A: "Article 224 A", B: "Article 239 A", C: "Article 243 A", D: "Article 134 A" }, answer: "A" },
+            { id: 91, part: "C", text: "Nemo est haeres viventis means", options: { A: "No one can be a Judge in his own cause", B: "No one maintains an action arising out of his own wrong", C: "No one ought to be burdened by the act of another", D: "No one is the heir of a living person" }, answer: "D" },
+            { id: 92, part: "C", text: "Article 44 of the Constitution of India deals with", options: { A: "Fundamental duties", B: "Uniform Civil Code for the citizens", C: "Promotion of international peace and security", D: "Separation of judiciary from executive" }, answer: "B" },
+            { id: 93, part: "C", text: "Lex loci regit actum means.......", options: { A: "The law of the place governs the act", B: "The law of the Tribunal governs the remedy", C: "The law assists the ignorant", D: "The law will more readily tolerate a private loss than a public evil" }, answer: "A" },
+            { id: 94, part: "C", text: "Article 21 A deals with right to free and compulsory education to all children in the age group of", options: { A: "6 to 14 years", B: "5 to 15 years", C: "5 to 16 years", D: "6 to 18 years" }, answer: "A" },
+            { id: 95, part: "C", text: "Choose the correct alternative: Lion = Cub:: Goat = ?", options: { A: "Lamb", B: "Calf", C: "Kid", D: "Pup" }, answer: "C" },
+            { id: 96, part: "C", text: "Ibid means..", options: { A: "In the same place", B: "In another place", C: "In the matter of", D: "In the notes" }, answer: "A" },
+            { id: 97, part: "C", text: "Pointing to a picture, a man says, 'she is the daughter of my grandfather's only son' How is the girl in the photograph related to the man?", options: { A: "Aunt", B: "Mother", C: "Cousin", D: "Sister" }, answer: "D" },
+            { id: 98, part: "C", text: "If FATHER is coded as JEXLIV, then MOTHER will be coded as", options: { A: "QXSLIV", B: "QLXSIV", C: "QSXLIV", D: "QVSXLI" }, answer: "C" },
+            { id: 99, part: "C", text: "The only Chief Justice of India to act as the President of India was...", options: { A: "Harilal J. Kania", B: "Sudhi Ranjan Das", C: "Mohammad Hidayatullah", D: "M.Patanjali Sastri" }, answer: "C" },
+            { id: 100, part: "C", text: "Andaman Nicobar Islands comes under the jurisdiction of", options: { A: "Andhra Pradesh High Court", B: "Madras High Court", C: "Orissa High Court", D: "Calcutta High Court" }, answer: "D" }
+        ];
+
+        let currentQuestionIdx = 0; // 0-based array index
+        let quizMode = 'practice'; // 'practice' or 'exam'
+        let answersGiven = {}; // key: qId, value: selected options
+        let viewedQuestions = new Set(); // track viewed questions
+        let examTimerInterval = null;
+        let timeRemaining = 150 * 60; // 150 mins in seconds
+        let isSubmitted = false;
+
+        // Auto-credit deleted/cancelled questions
+        const deletedQuestionIds = [7, 44, 47, 62];
+
+        // DOM elements cache
+        const questionArena = document.getElementById('question-arena');
+        const currentIndexSpan = document.getElementById('current-index');
+        const runningScoreSpan = document.getElementById('running-score');
+        const statsCounter = document.getElementById('stats-counter');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        const matrixContainer = document.getElementById('matrix-container');
+
+        function startQuiz(mode) {
+            quizMode = mode;
+            isSubmitted = false;
+            document.getElementById('instructions-modal').classList.add('hidden');
+            
+            // Set Badge Status
+            const badge = document.getElementById('mode-badge');
+            if (quizMode === 'practice') {
+                badge.innerText = "Practice Mode";
+                badge.className = "px-3 py-1 bg-teal-50 text-teal-700 text-xs font-semibold rounded-full uppercase tracking-wider";
+                document.getElementById('exam-timer-wrapper').classList.add('hidden');
+            } else {
+                badge.innerText = "Exam Simulation";
+                badge.className = "px-3 py-1 bg-rose-50 text-rose-700 text-xs font-semibold rounded-full uppercase tracking-wider";
+                document.getElementById('exam-timer-wrapper').classList.remove('hidden');
+                startExamTimer();
+            }
+
+            // Mark viewed on initial question
+            viewedQuestions.add(rawDataset[currentQuestionIdx].id);
+            buildMatrix();
+            renderCurrentQuestion();
+        }
+
+        function startExamTimer() {
+            clearInterval(examTimerInterval);
+            timeRemaining = 150 * 60; 
+            updateTimerDisplay();
+
+            examTimerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                if (timeRemaining <= 0) {
+                    clearInterval(examTimerInterval);
+                    autoSubmitQuiz();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timeRemaining / 60);
+            const secs = timeRemaining % 60;
+            const timerEl = document.getElementById('exam-timer');
+            timerEl.innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            
+            // Warn if less than 15 minutes left
+            if (timeRemaining < 15 * 60) {
+                timerEl.parentElement.classList.remove('text-rose-600');
+                timerEl.parentElement.classList.add('text-red-500', 'animate-pulse');
+            }
+        }
+
+        function buildMatrix() {
+            matrixContainer.innerHTML = '';
+            rawDataset.forEach((q, idx) => {
+                const btn = document.createElement('button');
+                btn.id = `matrix-btn-${q.id}`;
+                btn.className = getMatrixClass(q.id);
+                btn.innerText = q.id;
+                btn.onclick = () => jumpToQuestion(idx);
+                matrixContainer.appendChild(btn);
+            });
+            updateStatsCounter();
+        }
+
+        function getMatrixClass(qId) {
+            const baseClass = "h-10 w-full text-xs font-bold rounded-lg flex items-center justify-center transition duration-150 border ";
+            
+            if (deletedQuestionIds.includes(qId)) {
+                return baseClass + "bg-blue-50 text-blue-600 border-blue-200 cursor-not-allowed";
+            }
+
+            if (isSubmitted || quizMode === 'practice') {
+                if (answersGiven[qId] !== undefined) {
+                    const q = rawDataset.find(item => item.id === qId);
+                    if (answersGiven[qId] === q.answer) {
+                        return baseClass + "bg-emerald-600 text-white border-emerald-600";
+                    } else {
+                        return baseClass + "bg-rose-600 text-white border-rose-600";
+                    }
+                }
+            } else {
+                // Exam Mode: Not submitted yet
+                if (answersGiven[qId] !== undefined) {
+                    return baseClass + "bg-indigo-600 text-white border-indigo-600";
+                }
+            }
+
+            // Default paths
+            if (currentQuestionIdx === rawDataset.findIndex(item => item.id === qId)) {
+                return baseClass + "bg-slate-900 text-white border-slate-900 ring-2 ring-indigo-400 ring-offset-1";
+            }
+            if (viewedQuestions.has(qId)) {
+                return baseClass + "bg-indigo-50 text-indigo-600 border-indigo-200";
+            }
+            return baseClass + "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200";
+        }
+
+        function updateStatsCounter() {
+            let attemptedCount = Object.keys(answersGiven).length;
+            // Add cancelled questions that are treated as complete
+            deletedQuestionIds.forEach(id => {
+                if (!answersGiven[id]) attemptedCount++;
+            });
+            statsCounter.innerText = `${attemptedCount} / 100 Complete`;
+        }
+
+        function jumpToQuestion(idx) {
+            currentQuestionIdx = idx;
+            viewedQuestions.add(rawDataset[currentQuestionIdx].id);
+            buildMatrix();
+            renderCurrentQuestion();
+        }
+
+        function goToPrevQuestion() {
+            if (currentQuestionIdx > 0) {
+                currentQuestionIdx--;
+                viewedQuestions.add(rawDataset[currentQuestionIdx].id);
+                buildMatrix();
+                renderCurrentQuestion();
+            }
+        }
+
+        function goToNextQuestion() {
+            if (currentQuestionIdx < rawDataset.length - 1) {
+                currentQuestionIdx++;
+                viewedQuestions.add(rawDataset[currentQuestionIdx].id);
+                buildMatrix();
+                renderCurrentQuestion();
+            }
+        }
+
+        function renderCurrentQuestion() {
+            const q = rawDataset[currentQuestionIdx];
+            currentIndexSpan.innerText = q.id;
+
+            // Nav boundary conditions
+            btnPrev.disabled = currentQuestionIdx === 0;
+            if (currentQuestionIdx === 0) {
+                btnPrev.classList.add('opacity-40', 'cursor-not-allowed');
+            } else {
+                btnPrev.classList.remove('opacity-40', 'cursor-not-allowed');
+            }
+
+            btnNext.disabled = currentQuestionIdx === rawDataset.length - 1;
+            if (currentQuestionIdx === rawDataset.length - 1) {
+                btnNext.classList.add('opacity-40', 'cursor-not-allowed');
+            } else {
+                btnNext.classList.remove('opacity-40', 'cursor-not-allowed');
+            }
+
+            let html = `
+                <div>
+                    <div class="flex items-center justify-between mb-3 text-xs font-semibold text-slate-400 tracking-wider">
+                        <span>PART ${q.part}</span>
+                        ${deletedQuestionIds.includes(q.id) ? '<span class="text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md font-bold uppercase">Cancelled / Bonus</span>' : ''}
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-950 mb-6 leading-snug">${q.text}</h2>
+                    <div class="space-y-3">
+            `;
+
+            if (deletedQuestionIds.includes(q.id)) {
+                // Free credit card fallback
+                html += `
+                    <div class="p-5 rounded-2xl bg-blue-50 border border-blue-200 text-blue-700 text-sm flex items-start space-x-3">
+                        <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <div>
+                            <p class="font-bold">Official key revision notification:</p>
+                            <p class="mt-1">This question was officially deleted. Full positive marking credit (+2.00) is automatically awarded for mock tracking accuracy.</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                Object.entries(q.options).forEach(([key, value]) => {
+                    const optionSelected = answersGiven[q.id] === key;
+                    const showsAnswer = isSubmitted || (quizMode === 'practice' && answersGiven[q.id] !== undefined);
+                    
+                    let buttonClass = "w-full p-4 rounded-2xl border text-left flex items-start space-x-3 transition duration-150 focus:outline-none ";
+                    let markerClass = "flex-shrink-0 w-6 h-6 rounded-full border flex items-center justify-center font-bold text-xs ";
+
+                    if (showsAnswer) {
+                        if (key === q.answer) {
+                            // Correct item look
+                            buttonClass += "bg-emerald-50 border-emerald-500 text-emerald-900";
+                            markerClass += "bg-emerald-500 border-emerald-500 text-white";
+                        } else if (optionSelected) {
+                            // Incorrect selection look
+                            buttonClass += "bg-rose-50 border-rose-400 text-rose-900";
+                            markerClass += "bg-rose-500 border-rose-500 text-white";
+                        } else {
+                            // Non-selected standard look
+                            buttonClass += "bg-white border-slate-200 text-slate-500 opacity-60";
+                            markerClass += "border-slate-300 bg-slate-50 text-slate-400";
+                        }
+                    } else {
+                        // Interactive state prior to submission or answer lock
+                        if (optionSelected) {
+                            buttonClass += "bg-indigo-50 border-indigo-500 text-indigo-900 ring-2 ring-indigo-200";
+                            markerClass += "bg-indigo-600 border-indigo-600 text-white";
+                        } else {
+                            buttonClass += "bg-white border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50";
+                            markerClass += "border-slate-300 bg-slate-50 text-slate-500";
+                        }
+                    }
+
+                    // Disable clicks if already answered in Practice, or if the Exam is submitted
+                    const interactionDisabled = isSubmitted || (quizMode === 'practice' && answersGiven[q.id] !== undefined);
+                    const onclickStr = interactionDisabled ? '' : `onclick="handleOptionClick('${key}')"`;
+
+                    html += `
+                        <button class="${buttonClass}" ${onclickStr}>
+                            <span class="${markerClass}">${key}</span>
+                            <span class="text-sm font-medium leading-relaxed">${value}</span>
+                        </button>
+                    `;
+                });
+            }
+
+            html += `
+                    </div>
+                </div>
+            `;
+
+            // Display correction feedback inline if in Practice mode
+            if (quizMode === 'practice' && answersGiven[q.id] !== undefined && !deletedQuestionIds.includes(q.id)) {
+                const correct = answersGiven[q.id] === q.answer;
+                html += `
+                    <div class="mt-6 p-4 rounded-xl flex items-center space-x-2.5 text-sm font-bold ${correct ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'}">
+                        <span>${correct ? '✓ Correct! (+2 Marks awarded)' : `✗ Incorrect. Correct option was (${q.answer}). (-1 Mark penalty applied)`}</span>
+                    </div>
+                `;
+            }
+
+            questionArena.innerHTML = html;
+            calculateCurrentScores();
+        }
+
+        function handleOptionClick(key) {
+            const q = rawDataset[currentQuestionIdx];
+            if (deletedQuestionIds.includes(q.id)) return; // Protection fallback
+
+            // Record response state
+            answersGiven[q.id] = key;
+            buildMatrix();
+            renderCurrentQuestion();
+        }
+
+        function calculateCurrentScores() {
+            let runningTotal = 0;
+            
+            // Loop through active questions
+            rawDataset.forEach(q => {
+                if (deletedQuestionIds.includes(q.id)) {
+                    // Deleted questions auto-award marks (+2 per CPC criteria)
+                    runningTotal += 2;
+                } else if (answersGiven[q.id] !== undefined) {
+                    if (answersGiven[q.id] === q.answer) {
+                        runningTotal += 2;
+                    } else {
+                        runningTotal -= 1;
+                    }
+                }
+            });
+
+            // Running metrics to target score text
+            runningScoreSpan.innerText = runningTotal.toFixed(1);
+            return runningTotal;
+        }
+
+        function confirmSubmitQuiz() {
+            const unanswered = rawDataset.filter(q => !deletedQuestionIds.includes(q.id) && answersGiven[q.id] === undefined).length;
+            
+            let message = "Are you sure you want to finalize and submit your evaluation?";
+            if (unanswered > 0) {
+                message = `You have left ${unanswered} question(s) unanswered. Are you ready to submit your exam answers?`;
+            }
+
+            if (confirm(message)) {
+                evaluateAndShowScorecard();
+            }
+        }
+
+        function autoSubmitQuiz() {
+            alert("Examination time has elapsed! Your answers will now be evaluated automatically.");
+            evaluateAndShowScorecard();
+        }
+
+        function evaluateAndShowScorecard() {
+            clearInterval(examTimerInterval);
+            isSubmitted = true;
+            
+            const finalScore = calculateCurrentScores();
+            
+            // Collect correct, incorrect, attempted tallies
+            let correctCount = 0;
+            let incorrectCount = 0;
+            let attemptedCount = 0;
+
+            rawDataset.forEach(q => {
+                if (deletedQuestionIds.includes(q.id)) {
+                    // Exclude cancelled elements from stats or count as auto-correct based on criteria
+                    correctCount++;
+                    attemptedCount++;
+                } else if (answersGiven[q.id] !== undefined) {
+                    attemptedCount++;
+                    if (answersGiven[q.id] === q.answer) {
+                        correctCount++;
+                    } else {
+                        incorrectCount++;
+                    }
+                }
+            });
+
+            const deductions = incorrectCount * 1;
+            const accuracy = attemptedCount > 0 ? Math.round((correctCount / attemptedCount) * 100) : 0;
+
+            // DOM UI mapping
+            document.getElementById('results-final-score').innerText = finalScore.toFixed(1);
+            document.getElementById('results-accuracy').innerText = `${accuracy}%`;
+            document.getElementById('results-attempted').innerText = `${attemptedCount} / 100`;
+            document.getElementById('results-correct').innerText = correctCount;
+            document.getElementById('results-incorrect').innerText = incorrectCount;
+            document.getElementById('results-deductions').innerText = `-${deductions} Mark${deductions !== 1 ? 's' : ''}`;
+            
+            document.getElementById('end-mode').innerText = quizMode === 'practice' ? 'Practice Evaluation Mode' : 'Strict Exam Evaluation';
+
+            // Show results view
+            document.getElementById('results-modal').classList.remove('hidden');
+            buildMatrix();
+            renderCurrentQuestion();
+        }
+
+        function dismissResults() {
+            document.getElementById('results-modal').classList.add('hidden');
+        }
+
+        function restartFullExam() {
+            currentQuestionIdx = 0;
+            answersGiven = {};
+            viewedQuestions.clear();
+            viewedQuestions.add(rawDataset[0].id);
+            isSubmitted = false;
+
+            document.getElementById('results-modal').classList.add('hidden');
+            document.getElementById('instructions-modal').classList.remove('hidden');
+            clearInterval(examTimerInterval);
+        }
+
+        document.getElementById('toggle-sidebar').addEventListener('click', () => {
+            const drawer = document.getElementById('sidebar-drawer');
+            drawer.classList.toggle('hidden');
+            drawer.classList.toggle('fixed');
+            drawer.classList.toggle('inset-y-0');
+            drawer.classList.toggle('right-0');
+            drawer.classList.toggle('z-50');
+            drawer.classList.toggle('bg-white');
+            drawer.classList.toggle('w-80');
+            drawer.classList.toggle('p-6');
+            drawer.classList.toggle('border-l');
+            drawer.classList.toggle('shadow-xl');
+        });
+    </script>
+</body>
+</html>
